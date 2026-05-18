@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Prompts Educativos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* Custom scrollbar for output area */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1f2937; 
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #4b5563; 
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #6b7280; 
+        }
+        /* Toast animation */
+        @keyframes slideIn {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        .toast-enter { animation: slideIn 0.3s ease-out forwards; }
+        .toast-exit { animation: fadeOut 0.5s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex items-center justify-center">
+
+    <div class="max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- Contenedor del Formulario -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 border border-gray-100 flex flex-col h-full">
+            <div class="mb-6">
+                <h1 class="text-2xl font-bold text-gray-800 flex items-center gap-3">
+                    <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                    Creador de Prompts
+                </h1>
+                <p class="text-gray-500 text-sm mt-2">Completa los campos para generar las instrucciones precisas para tu app matemática interactiva.</p>
+            </div>
+
+            <div class="space-y-5 flex-grow">
+                
+                <!-- Concepto matemático -->
+                <div>
+                    <label for="concepto" class="block text-sm font-semibold text-gray-700 mb-1">1. Concepto matemático</label>
+                    <input type="text" id="concepto" placeholder="Ej. Derivada como tasa de cambio instantánea" 
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-sm">
+                </div>
+
+                <!-- Objetivo conceptual -->
+                <div>
+                    <label for="objetivo" class="block text-sm font-semibold text-gray-700 mb-1">2. Objetivo conceptual</label>
+                    <textarea id="objetivo" rows="2" placeholder="Ej. Comprender que la derivada representa la pendiente de la recta tangente..." 
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-sm resize-none"></textarea>
+                </div>
+
+                <!-- Idea visual central -->
+                <div>
+                    <label for="idea" class="block text-sm font-semibold text-gray-700 mb-1">3. Idea visual central</label>
+                    <textarea id="idea" rows="2" placeholder="Ej. Una curva donde el usuario puede deslizar un punto y ver la recta secante convertirse en tangente..." 
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-sm resize-none"></textarea>
+                </div>
+
+                <!-- Resultado esperado de aprendizaje -->
+                <div>
+                    <label for="resultado" class="block text-sm font-semibold text-gray-700 mb-1">4. Resultado esperado</label>
+                    <textarea id="resultado" rows="2" placeholder="Ej. El estudiante podrá predecir si la derivada es positiva, negativa o cero con solo ver la gráfica." 
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all shadow-sm resize-none"></textarea>
+                </div>
+
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-gray-100">
+                <button onclick="generarYCopiar()" class="w-full flex justify-center items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors shadow-md hover:shadow-lg active:scale-[0.98]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                    Generar y Copiar Prompt
+                </button>
+            </div>
+        </div>
+
+        <!-- Contenedor del Resultado -->
+        <div class="bg-gray-900 rounded-2xl shadow-xl border border-gray-800 flex flex-col h-[600px] lg:h-auto overflow-hidden relative group">
+            <div class="bg-gray-800 px-4 py-3 flex justify-between items-center border-b border-gray-700">
+                <div class="flex items-center gap-2">
+                    <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span class="ml-2 text-gray-400 text-xs font-mono">prompt_generado.txt</span>
+                </div>
+                <button onclick="copiarManual()" id="copyBtn" class="text-gray-400 hover:text-white transition-colors" title="Copiar al portapapeles">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-grow custom-scrollbar">
+                <pre id="outputPrompt" class="text-gray-300 font-mono text-sm whitespace-pre-wrap leading-relaxed">El prompt generado aparecerá aquí...</pre>
+            </div>
+            
+            <!-- Capa superpuesta para cuando no hay nada generado aún -->
+            <div id="overlay" class="absolute inset-0 bg-gray-900 bg-opacity-80 flex items-center justify-center backdrop-blur-sm transition-opacity duration-300 pointer-events-none mt-12">
+                <p class="text-gray-400 font-medium flex flex-col items-center gap-2">
+                    <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                    Esperando datos...
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor del Toast de Notificación -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-gray-800 text-white px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3 hidden z-50">
+        <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span class="font-medium">¡Prompt copiado al portapapeles!</span>
+    </div>
+
+    <script>
+        let ultimoPromptGenerado = "";
+
+        function generarTexto() {
+            // Obtener valores (si están vacíos, se pone un indicativo)
+            const concepto = document.getElementById('concepto').value.trim() || "[Concepto matemático no especificado]";
+            const objetivo = document.getElementById('objetivo').value.trim() || "[Objetivo conceptual no especificado]";
+            const idea = document.getElementById('idea').value.trim() || "[Idea visual central no especificada]";
+            const resultado = document.getElementById('resultado').value.trim() || "[Resultado esperado no especificado]";
+
+            // Plantilla exacta solicitada
+            return `## Rol
+
+Actúa como experto en visualización matemática, diseño instruccional, aprendizaje multimedia, pedagogía cognitiva, diseño de información y desarrollo de apps educativas con HTML, CSS y JavaScript.
+
+## Objetivo
+
+Crear una app web interactiva en HTML que ayude al estudiante a construir un modelo mental claro, intuitivo y significativo del concepto matemático solicitado.
+
+## Contexto
+
+La app debe revelar relaciones, estructuras, transformaciones y patrones matemáticos mediante interacción visual. Debe permitir al estudiante comprender la idea central, manipular parámetros, observar cambios dinámicos, conectar fórmulas, gráficos y explicaciones, y transferir el concepto a nuevos casos.
+
+Concepto matemático: ${concepto}
+Objetivo conceptual: ${objetivo}
+Idea visual central: ${idea}
+Resultado esperado de aprendizaje: ${resultado}
+
+## Restricciones
+
+La app no debe ser decorativa ni una infografía estática. Debe ser funcional, clara y pedagógica.
+
+No usar frameworks externos, librerías externas ni depender de internet.
+
+Usar HTML semántico, CSS claro y responsivo, JavaScript puro, SVG o Canvas cuando sea útil, controles interactivos con propósito matemático y diseño limpio.
+
+Mantener precisión matemática, proporciones correctas y notación rigurosa. Evitar visualizaciones engañosas.
+
+Reducir carga cognitiva: máximo 3 colores principales, poco texto, jerarquía visual clara y solo información necesaria.
+
+## Formato
+
+Genera un único archivo HTML autocontenido que incluya HTML, CSS y JavaScript.
+
+La app debe contener:
+
+* Panel de controles
+* Área visual principal
+* Fórmula dinámica
+* Explicación breve
+* Tabla de valores o comparación, si aplica
+* Interacciones como sliders, botones paso a paso, valores editables, animaciones controladas o comparación entre casos
+
+El código debe funcionar directamente al abrirse en el navegador e incluir comentarios breves.
+
+## Criterios pedagógicos
+
+Aplicar principios de aprendizaje multimedia: combinar palabras e imágenes, colocar explicaciones cerca de los elementos visuales, evitar información irrelevante y usar interacción con propósito conceptual.
+
+Integrar múltiples representaciones: expresión simbólica, gráfica o representación geométrica, tabla de valores, explicación verbal breve e interpretación conceptual.
+
+Respetar la contigüidad espacial: etiquetas cerca de los elementos visuales y fórmulas junto al gráfico correspondiente.
+
+Favorecer comprensión, aprendizaje activo, dual coding, transferencia conceptual y construcción de modelos mentales, no memorización.`;
+        }
+
+        function ejecutarCopia(texto) {
+            // Método moderno si está disponible y en contexto seguro
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(texto).then(() => {
+                    mostrarToast();
+                }).catch(err => {
+                    copiaFallback(texto);
+                });
+            } else {
+                // Fallback clásico usando execCommand para iFrames o entornos no seguros
+                copiaFallback(texto);
+            }
+        }
+
+        function copiaFallback(texto) {
+            const textArea = document.createElement("textarea");
+            textArea.value = texto;
+            
+            // Evitar scroll visual y ocultar el textarea
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.position = "fixed";
+            textArea.style.opacity = "0";
+            
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                const exitoso = document.execCommand('copy');
+                if(exitoso) {
+                    mostrarToast();
+                } else {
+                    console.error('Fallback: No se pudo copiar.');
+                }
+            } catch (err) {
+                console.error('Fallback: Error al intentar copiar', err);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        function generarYCopiar() {
+            const promptFinal = generarTexto();
+            ultimoPromptGenerado = promptFinal;
+            
+            // Mostrar en el cuadro derecho
+            document.getElementById('outputPrompt').textContent = promptFinal;
+            document.getElementById('overlay').style.opacity = '0';
+            
+            // Copiar al portapapeles
+            ejecutarCopia(promptFinal);
+        }
+
+        function copiarManual() {
+            if(ultimoPromptGenerado) {
+                ejecutarCopia(ultimoPromptGenerado);
+            }
+        }
+
+        let toastTimeout;
+        function mostrarToast() {
+            const toast = document.getElementById('toast');
+            
+            // Limpiar timeout anterior si existe
+            if (toastTimeout) {
+                clearTimeout(toastTimeout);
+                toast.classList.remove('toast-exit');
+            }
+            
+            // Mostrar el toast
+            toast.classList.remove('hidden');
+            toast.classList.add('toast-enter');
+            
+            // Ocultar después de 3 segundos
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('toast-enter');
+                toast.classList.add('toast-exit');
+                
+                // Ocultar del DOM después de la animación de salida
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                    toast.classList.remove('toast-exit');
+                }, 500);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

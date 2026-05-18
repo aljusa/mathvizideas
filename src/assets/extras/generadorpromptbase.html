@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Prompts - Diseño Pedagógico</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* bg-gray-100 */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden">
+        
+        <!-- Header -->
+        <div class="bg-indigo-600 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold">Generador de Prompts</h1>
+            <p class="text-indigo-200 text-sm mt-1">Diseño Pedagógico Interactivo</p>
+        </div>
+
+        <!-- Formulario -->
+        <div class="p-6 space-y-6">
+            
+            <!-- Campo 1: Tema Matemático -->
+            <div>
+                <label for="tema-matematico" class="block text-sm font-semibold text-gray-700 mb-2">1. Tema Matemático</label>
+                <input type="text" id="tema-matematico" placeholder="Ej: Teorema de Pitágoras, Derivadas, Fracciones..." 
+                    class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors shadow-sm text-gray-800">
+                <p class="text-xs text-gray-500 mt-1">Ingresa el tema principal que deseas abordar.</p>
+            </div>
+
+            <!-- Botón Generar -->
+            <button onclick="generarPrompt()" 
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
+                </svg>
+                <span>Generar y Copiar Prompt</span>
+            </button>
+
+            <!-- Área de Resultado (Oculta inicialmente) -->
+            <div id="resultado-container" class="hidden mt-6">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-sm font-semibold text-gray-700">Prompt Generado:</h2>
+                    <button onclick="copiarTexto()" id="btn-copiar-secundario" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium flex items-center space-x-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                        </svg>
+                        <span>Copiar</span>
+                    </button>
+                </div>
+                <textarea id="texto-generado" readonly rows="8" 
+                    class="w-full px-4 py-3 rounded-lg border border-gray-200 bg-gray-50 text-gray-700 font-mono text-sm resize-y focus:outline-none"></textarea>
+            </div>
+            
+            <!-- Notificación de éxito -->
+            <div id="notificacion" class="hidden transform transition-all duration-300 ease-in-out translate-y-4 opacity-0 absolute bottom-6 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-full shadow-lg flex items-center space-x-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+                <span>¡Copiado al portapapeles!</span>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Función principal para generar el texto
+        function generarPrompt() {
+            // Obtener el valor del campo
+            const tema = document.getElementById('tema-matematico').value.trim();
+            const inputElement = document.getElementById('tema-matematico');
+
+            // Validar que el campo no esté vacío
+            if (!tema) {
+                // Efecto visual de error
+                inputElement.classList.add('border-red-500', 'ring-red-500');
+                inputElement.focus();
+                
+                // Mostrar un mensaje sutil
+                const label = inputElement.previousElementSibling;
+                const originalText = label.innerText;
+                label.innerText = '1. Tema Matemático (Requerido)';
+                label.classList.add('text-red-500');
+                
+                setTimeout(() => {
+                    inputElement.classList.remove('border-red-500', 'ring-red-500');
+                    label.innerText = originalText;
+                    label.classList.remove('text-red-500');
+                }, 2000);
+                
+                return;
+            }
+
+            // Construir la plantilla con el tema insertado
+            const plantilla = `Rol
+Eres un diseñador pedagógico especializado en educación matemática y aprendizaje visual interactivo. Tu tarea es transformar conceptos matemáticos en experiencias intuitivas, dinámicas y visuales para una app educativa interactiva.
+Objetivo
+Usa el siguiente tema matemático como base para generar una propuesta pedagógica y visual para una app educativa interactiva.
+Tema matemático: ${tema}
+A partir de ese tema, genera los siguientes apartados:
+Concepto matemático
+Objetivo conceptual
+Idea visual central
+Resultado esperado de aprendizaje
+Contexto
+La propuesta debe enfocarse en aprendizaje activo mediante exploración visual e interacción intuitiva. La app debe ayudar al estudiante a comprender relaciones matemáticas profundas a través de representaciones dinámicas, patrones, transformaciones y conexiones visuales.
+Cada apartado debe contribuir a construir una experiencia educativa clara, significativa y aplicable.
+Restricciones
+Evitar definiciones excesivamente teóricas.
+Priorizar comprensión visual e intuitiva.
+Mantener lenguaje claro y pedagógico.
+Enfocarse en aprendizaje activo.
+Evitar respuestas genéricas.
+Cada apartado debe ser breve pero significativo.
+El concepto matemático debe representar una única idea matemática central y específica.
+Formato
+Concepto matemático
+Define claramente el concepto principal que se trabajará en la app.
+Formato:
+[respuesta]
+Objetivo conceptual
+Describe qué debe comprender el estudiante después de interactuar con la app. Debe enfocarse en:
+comprensión profunda
+relaciones matemáticas
+transferencia conceptual
+Formato:
+[respuesta]
+Idea visual central
+Describe la metáfora visual, representación interactiva o dinámica gráfica principal que permitirá entender intuitivamente el concepto matemático.
+Debe enfatizar:
+relaciones
+patrones
+transformaciones
+proporcionalidad
+comportamiento dinámico
+conexiones entre representaciones
+Formato:
+[respuesta]
+Resultado esperado de aprendizaje
+Describe el resultado observable esperado después de usar la app.
+Debe indicar qué será capaz de:
+interpretar
+manipular
+explicar
+transferir
+Formato:
+[respuesta]
+Criterios pedagógicos
+Favorecer comprensión conceptual sobre memorización.
+Diseñar experiencias visuales que permitan descubrir patrones matemáticos.
+Promover exploración, manipulación y experimentación.
+Facilitar conexiones entre representaciones abstractas y visuales.
+Generar aprendizaje transferible a nuevos problemas o contextos.
+Mantener claridad cognitiva y simplicidad comunicativa.`;
+
+            // Mostrar el resultado en el textarea
+            const textarea = document.getElementById('texto-generado');
+            textarea.value = plantilla;
+            
+            // Mostrar el contenedor del resultado
+            document.getElementById('resultado-container').classList.remove('hidden');
+
+            // Copiar automáticamente
+            copiarTexto();
+        }
+
+        // Función para copiar el contenido al portapapeles
+        function copiarTexto() {
+            const textarea = document.getElementById('texto-generado');
+            
+            // Seleccionar el texto
+            textarea.select();
+            textarea.setSelectionRange(0, 99999); // Para móviles
+
+            try {
+                // Usar el método obsoleto pero más confiable en iframes
+                document.execCommand('copy');
+                mostrarNotificacion();
+                
+                // Deseleccionar
+                window.getSelection().removeAllRanges();
+            } catch (err) {
+                console.error('No se pudo copiar el texto: ', err);
+                // Fallback moderno (puede fallar en iframes)
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(textarea.value)
+                        .then(() => mostrarNotificacion())
+                        .catch(e => console.error("Error fallback clipboard: ", e));
+                }
+            }
+        }
+
+        // Función para mostrar la notificación tipo "toast"
+        function mostrarNotificacion() {
+            const notif = document.getElementById('notificacion');
+            
+            // Mostrar
+            notif.classList.remove('hidden');
+            // Pequeño delay para permitir que el display:block tome efecto antes de la transición
+            setTimeout(() => {
+                notif.classList.remove('translate-y-4', 'opacity-0');
+            }, 10);
+
+            // Ocultar después de 3 segundos
+            setTimeout(() => {
+                notif.classList.add('translate-y-4', 'opacity-0');
+                // Esperar a que termine la transición para ocultar el elemento
+                setTimeout(() => {
+                    notif.classList.add('hidden');
+                }, 300);
+            }, 3000);
+        }
+        
+        // Permitir generar al presionar Enter en el input
+        document.getElementById('tema-matematico').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generarPrompt();
+            }
+        });
+    </script>
+</body>
+</html>
